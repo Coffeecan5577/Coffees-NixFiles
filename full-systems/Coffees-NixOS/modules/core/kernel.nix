@@ -9,7 +9,6 @@
     security.forcePageTableIsolation = true;
     # security.lockKernelModules = true;
     # security.protectKernelImage = true;
-    security.unprivilegedUsernsClone = true;
     security.virtualisation.flushL1DataCache = "cond";
 
     boot.kernelPackages = pkgs.linuxKernel.packages.linux_zen;
