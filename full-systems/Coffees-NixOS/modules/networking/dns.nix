@@ -12,6 +12,16 @@
       # If using iwd:
       wireless.iwd.settings.Network.NameResolvingService = "none";
     };
+ 
+      # If using resolvconf:
+      resolvconf = {
+        enable = true; # FIXME remember to delete /etc/resolv.conf if you disable `resolvconf`
+        useLocalResolver = true;
+      };
+
+    services.resolved = {
+      enable = false;
+    };
 
     services.dnscrypt-proxy = {
       enable = true;
