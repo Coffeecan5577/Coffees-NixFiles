@@ -1,13 +1,16 @@
 {
-  flake.modules.nixos.desktop-display-manager = {pkgs, ...}: {
+  flake.modules.nixos.desktop-display-manager = {pkgs, lib, ...}: {
     # Enable Display Manager
     services.greetd = {
       enable = true;
       settings = {
         default_session = {
-          command = "${pkgs.tuigreet}/bin/tuigreet \
-            --time --time-format '%I:%M %p | %a • %h | %F' \
-            --cmd 'uwsm start -- start-hyprland'";
+          command = lib.concatStringsSep " " [
+            "${pkgs.tuigreet}/bin/tuigreet"
+            "--time" 
+            "--time-format '%I:%M %p | %a • %h | %F'"
+            "--cmd 'uwsm start -- start-hyprland'"
+            ];
           user = "greeter";
         };
       };

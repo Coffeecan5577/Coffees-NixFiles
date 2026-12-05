@@ -1,102 +1,148 @@
 {
-  flake.modules.homeManager.desktop-hyprland = {
+  flake.modules.homeManager.desktop-hyprland = {lib, ...}: let
+    lua = lib.generators.mkLuaInline;
+    # Helper: one hl.window_rule({ match = { class = ... }, <effects> })
+    classRule = class: effects: {match.class = class;} // effects;
+  in {
     wayland.windowManager.hyprland = {
       enable = true;
-      systemd.enable = false;
-      configType = "hyprlang";
+      systemd.enable = false; # UWSM manages the session
+      # Hyprland 0.57+ only reads ~/.config/hypr/hyprland.lua
+      configType = "lua";
       settings = {
+        # Lua locals (rendered as `local <name> = ...`)
+        mainMod._var = "SUPER";
+        terminal._var = "ghostty";
+        fileManager._var = "ghostty -e sh -c 'superfile'";
+        browser._var = "librewolf";
+        menu._var = "wofi";
+
         env = [
-          "NIXOS_OZONE_WL,1"
-          "XDG_CURRENT_DESKTOP,Hyprland"
-          "XDG_SESSION_TYPE,wayland"
-          "XDG_SESSION_DESKTOP,Hyprland"
-          "QT_QPA_PLATFORM,wayland"
-          "XDG_SCREENSHOTS_DIR,$HOME/Pictures/Screenshots"
+          {_args = ["NIXOS_OZONE_WL" "1"];}
+          {_args = ["XDG_CURRENT_DESKTOP" "Hyprland"];}
+          {_args = ["XDG_SESSION_TYPE" "wayland"];}
+          {_args = ["XDG_SESSION_DESKTOP" "Hyprland"];}
+          {_args = ["QT_QPA_PLATFORM" "wayland"];}
+          {_args = ["XDG_SCREENSHOTS_DIR" (lua ''os.getenv("HOME") .. "/Pictures/Screenshots"'')];}
         ];
-        monitor = "e-DP1,1920x1200@120,auto,1";
-        "$mainMod" = "SUPER";
-        "$terminal" = "ghostty";
-        "$fileManager" = "ghostty -e sh -c 'superfile'";
-        "$browser" = "librewolf";
-        "$menu" = "wofi";
-        exec-once = [
-          "waybar"
-          "wl-paste --type text --watch cliphist store"
-          "wl-paste --type image --watch cliphist store"
-          "hyprpaper"
-        ];
-        general = {
-          gaps_in = 0;
-          gaps_out = 0;
-          border_size = 5;
-          "col.active_border" = "rgba(c8f1ffff) rgba(c8f1ffff) 45deg";
-          "col.inactive_border" = "rgba(3c3836ff)";
-          resize_on_border = true;
-          allow_tearing = false;
-          layout = "master";
+
+        monitor = {
+          output = "eDP-1";
+          mode = "1920x1200@120";
+          position = "auto";
+          scale = 1;
         };
-        decoration = {
-          rounding = 1;
-          active_opacity = 1.0;
-          inactive_opacity = 1.0;
-          shadow.enabled = false;
-          blur.enabled = false;
+
+        on = {
+          _args = [
+            "hyprland.start"
+            (lua ''
+              function()
+                hl.exec_cmd("waybar")
+                hl.exec_cmd("wl-paste --type text --watch cliphist store")
+                hl.exec_cmd("wl-paste --type image --watch cliphist store")
+                hl.exec_cmd("hyprpaper")
+              end'')
+          ];
         };
-        animations = {
-          enabled = true;
+
+        config = {
+          general = {
+            gaps_in = 0;
+            gaps_out = 0;
+            border_size = 5;
+            col = {
+              active_border = {
+                colors = ["rgba(c8f1ffff)" "rgba(c8f1ffff)"];
+                angle = 45;
+              };
+              inactive_border = "rgba(3c3836ff)";
+            };
+            resize_on_border = true;
+            allow_tearing = false;
+            layout = "master";
+          };
+          decoration = {
+            rounding = 1;
+            active_opacity = 1.0;
+            inactive_opacity = 1.0;
+            shadow.enabled = false;
+            blur.enabled = false;
+          };
+          animations.enabled = true;
+          input = {
+            kb_layout = "us";
+            kb_options = "grp:caps_toggle";
+          };
+          dwindle = {
+            preserve_split = true;
+            smart_split = true;
+          };
+          master = {
+            new_status = "slave";
+            new_on_top = true;
+            mfact = 0.5;
+          };
+          misc = {
+            force_default_wallpaper = 0;
+            disable_hyprland_logo = true;
+          };
         };
-        input = {
-          kb_layout = "us";
-          kb_options = "grp:caps_toggle";
-        };
-        dwindle = {
-          preserve_split = true;
-          smart_split = true;
-        };
-        master = {
-          new_status = "slave";
-          new_on_top = true;
-          mfact = 0.5;
-        };
-        misc = {
-          force_default_wallpaper = 0;
-          disable_hyprland_logo = true;
-        };
-        windowrule = [
+
+        window_rule = [
           # Floating windows
-          "float on, match:class ^(mpv|imv|showmethekey-gtk)$"
+          (classRule "^(mpv|imv|showmethekey-gtk)$" {float = true;})
           # ShowMeTheKey
-          "move 990 60, match:class ^(showmethekey-gtk)$"
-          "size 900 170, match:class ^(showmethekey-gtk)$"
-          "pin on, match:class ^(showmethekey-gtk)$"
-          "no_initial_focus on, match:class ^(showmethekey-gtk)$"
-          "border_size 0, match:class ^(showmethekey-gtk)$"
-          "no_focus on, match:class ^(showmethekey-gtk)$"
+          (classRule "^(showmethekey-gtk)$" {
+            move = [990 60];
+            size = [900 170];
+            pin = true;
+            no_initial_focus = true;
+            border_size = 0;
+            no_focus = true;
+          })
           # Workspace assignments
-          "workspace 1, match:class ^(librewolf)$"
-          "workspace 2, match:class ^(superfile)$"
-          "workspace 3, match:class ^(ghostty)$"
-          "workspace 4, match:class ^(obsidian)$"
-          "workspace 5, match:class ^(btop-rocm)$"
-          "workspace 6, match:class ^(gaming)$"
-          "workspace 7, match:class ^(zed-editor)$"
-          "workspace 8, match:class ^(keepassxc)$"
-          "workspace 9, match:class ^(gitkraken)$"
+          (classRule "^(librewolf)$" {workspace = "1";})
+          (classRule "^(superfile)$" {workspace = "2";})
+          (classRule "^(ghostty)$" {workspace = "3";})
+          (classRule "^(obsidian)$" {workspace = "4";})
+          (classRule "^(btop-rocm)$" {workspace = "5";})
+          (classRule "^(gaming)$" {workspace = "6";})
+          (classRule "^(zed-editor)$" {workspace = "7";})
+          (classRule "^(keepassxc)$" {workspace = "8";})
+          (classRule "^(gitkraken)$" {workspace = "9";})
           # Suppress maximize requests
-          "suppress_event maximize, match:class .*"
+          (classRule ".*" {suppress_event = "maximize";})
           # Empty XWayland helper windows
-          "no_focus on, match:class ^$, match:title ^$"
+          {
+            match = {
+              class = "^$";
+              title = "^$";
+            };
+            no_focus = true;
+          }
           # XWaylandVideoBridge
-          "opacity 0.0 override, match:class ^(xwaylandvideobridge)$"
-          "no_anim on, match:class ^(xwaylandvideobridge)$"
-          "no_initial_focus on, match:class ^(xwaylandvideobridge)$"
-          "max_size 1 1, match:class ^(xwaylandvideobridge)$"
-          "no_blur on, match:class ^(xwaylandvideobridge)$"
-          "no_focus on, match:class ^(xwaylandvideobridge)$"
+          (classRule "^(xwaylandvideobridge)$" {
+            opacity = "0.0 override";
+            no_anim = true;
+            no_initial_focus = true;
+            max_size = "1 1";
+            no_blur = true;
+            no_focus = true;
+          })
         ];
-        workspace = [
-          "w[tv1], gapsout:0, gapsin:0"
-          "f[1], gapsout:0, gapsin:0"
+
+        workspace_rule = [
+          {
+            workspace = "w[tv1]";
+            gaps_out = 0;
+            gaps_in = 0;
+          }
+          {
+            workspace = "f[1]";
+            gaps_out = 0;
+            gaps_in = 0;
+          }
         ];
       };
     };

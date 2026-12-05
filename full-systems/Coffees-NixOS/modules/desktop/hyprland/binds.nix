@@ -1,96 +1,87 @@
 {
-  flake.modules.homeManager.desktop-hyprland = {pkgs, ...}: {
-    wayland.windowManager.hyprland.settings = {
-      bind = [
-        "$mainMod SHIFT, Return, exec, $terminal"
-        "$mainMod SHIFT, C, killactive,"
-        "$mainMod SHIFT, Q, exit,"
-        "$mainMod,       R, exec, $fileManager"
-        "$mainMod SHIFT, W, exec, $browser"
-        "$mainMod,       F, togglefloating,"
-        "$mainMod,       D, exec, $menu --show drun"
-        "$mainMod,       P, pin,"
-        "$mainMod,       V, exec, cliphist list | $menu --dmenu | cliphist decode | wl-copy"
-        "$mainMod,       B, exec, pkill -SIGUSR2 waybar"
-        "$mainMod SHIFT, B, exec, pkill -SIGUSR1 waybar"
-        "$mainMod,       L, exec, loginctl lock-session"
-        "$mainMod,       P, exec, hyprpicker -an"
-        "$mainMod,       N, exec, swaync-client -t"
-        # ", Print, exec, grimblast --notify --freeze copysave area"
-        "$mainMod SHIFT, Print, exec, flameshot screen --path ~/Pictures/Screenshots"
-        # Creating an intercepter for Hyprland VMs to accept custom keyboard commands
-        # "$mainMod SHIFT, P, submap, passthru"
-        # "$mainMod, Escape, submap, reset"
+  flake.modules.homeManager.desktop-hyprland = {lib, ...}: let
+    lua = lib.generators.mkLuaInline;
+    # Key combo using the `mainMod` Lua local, e.g. (mod "SHIFT + Return")
+    mod = keys: lua ''mainMod .. " + ${keys}"'';
+    # Build one hl.bind(keys, hl.dsp.<dispatcher>, flags?) call
+    bind = keys: dispatcher: {_args = [keys (lua "hl.dsp.${dispatcher}")];};
+    bindFlags = keys: dispatcher: flags: {_args = [keys (lua "hl.dsp.${dispatcher}") flags];};
+    exec = cmd: ''exec_cmd(${builtins.toJSON cmd})'';
+
+    workspaces = lib.range 1 10;
+    key = n: toString (lib.mod n 10); # workspace 10 -> key 0
+  in {
+    wayland.windowManager.hyprland.settings.bind =
+      [
+        (bind (mod "SHIFT + Return") "exec_cmd(terminal)")
+        (bind (mod "SHIFT + C") "window.close()")
+        (bind (mod "SHIFT + Q") "exit()")
+        (bind (mod "R") "exec_cmd(fileManager)")
+        (bind (mod "SHIFT + W") "exec_cmd(browser)")
+        (bind (mod "F") "window.float()")
+        (bind (mod "D") ''exec_cmd(menu .. " --show drun")'')
+        (bind (mod "P") "window.pin()")
+        (bind (mod "V") ''exec_cmd("cliphist list | " .. menu .. " --dmenu | cliphist decode | wl-copy")'')
+        (bind (mod "B") (exec "pkill -SIGUSR2 waybar"))
+        (bind (mod "SHIFT + B") (exec "pkill -SIGUSR1 waybar"))
+        (bind (mod "L") (exec "loginctl lock-session"))
+        (bind (mod "P") (exec "hyprpicker -an"))
+        (bind (mod "N") (exec "swaync-client -t"))
+        # (bind "Print" (exec "grimblast --notify --freeze copysave area"))
+        (bind (mod "SHIFT + Print") (exec "flameshot screen --path ~/Pictures/Screenshots"))
+
         # Moving focus
-        "$mainMod, left, movefocus, l"
-        "$mainMod, right, movefocus, r"
-        "$mainMod, up, movefocus, u"
-        "$mainMod, down, movefocus, d"
+        (bind (mod "left") ''focus({ direction = "left" })'')
+        (bind (mod "right") ''focus({ direction = "right" })'')
+        (bind (mod "up") ''focus({ direction = "up" })'')
+        (bind (mod "down") ''focus({ direction = "down" })'')
         # Moving windows
-        "$mainMod SHIFT, left,  swapwindow, l"
-        "$mainMod SHIFT, right, swapwindow, r"
-        "$mainMod SHIFT, up,    swapwindow, u"
-        "$mainMod SHIFT, down,  swapwindow, d"
-        # Resizing windows                   X  Y
-        "$mainMod CTRL, left,  resizeactive, -60 0"
-        "$mainMod CTRL, right, resizeactive,  60 0"
-        "$mainMod CTRL, up,    resizeactive,  0 -60"
-        "$mainMod CTRL, down,  resizeactive,  0  60"
-        # Switching workspaces
-        "$mainMod, 1, workspace, 1"
-        "$mainMod, 2, workspace, 2"
-        "$mainMod, 3, workspace, 3"
-        "$mainMod, 4, workspace, 4"
-        "$mainMod, 5, workspace, 5"
-        "$mainMod, 6, workspace, 6"
-        "$mainMod, 7, workspace, 7"
-        "$mainMod, 8, workspace, 8"
-        "$mainMod, 9, workspace, 9"
-        "$mainMod, 0, workspace, 10"
-        # Moving windows to workspaces
-        "$mainMod SHIFT, 1, movetoworkspacesilent, 1"
-        "$mainMod SHIFT, 2, movetoworkspacesilent, 2"
-        "$mainMod SHIFT, 3, movetoworkspacesilent, 3"
-        "$mainMod SHIFT, 4, movetoworkspacesilent, 4"
-        "$mainMod SHIFT, 5, movetoworkspacesilent, 5"
-        "$mainMod SHIFT, 6, movetoworkspacesilent, 6"
-        "$mainMod SHIFT, 7, movetoworkspacesilent, 7"
-        "$mainMod SHIFT, 8, movetoworkspacesilent, 8"
-        "$mainMod SHIFT, 9, movetoworkspacesilent, 9"
-        "$mainMod SHIFT, 0, movetoworkspacesilent, 10"
+        (bind (mod "SHIFT + left") ''window.swap({ direction = "left" })'')
+        (bind (mod "SHIFT + right") ''window.swap({ direction = "right" })'')
+        (bind (mod "SHIFT + up") ''window.swap({ direction = "up" })'')
+        (bind (mod "SHIFT + down") ''window.swap({ direction = "down" })'')
+        # Resizing windows
+        (bind (mod "CTRL + left") "window.resize({ x = -60, y = 0, relative = true })")
+        (bind (mod "CTRL + right") "window.resize({ x = 60, y = 0, relative = true })")
+        (bind (mod "CTRL + up") "window.resize({ x = 0, y = -60, relative = true })")
+        (bind (mod "CTRL + down") "window.resize({ x = 0, y = 60, relative = true })")
 
         # Switch to previous/next workspace
-        "$mainMod ALT, left,  workspace, e-1"
-        "$mainMod ALT, right, workspace, e+1"
+        (bind (mod "ALT + left") ''focus({ workspace = "e-1" })'')
+        (bind (mod "ALT + right") ''focus({ workspace = "e+1" })'')
         # Send active window to previous/next workspace (and follow it)
-        "$mainMod ALT SHIFT, left,  movetoworkspace, -1"
-        "$mainMod ALT SHIFT, right, movetoworkspace, +1"
+        (bind (mod "ALT + SHIFT + left") ''window.move({ workspace = "-1" })'')
+        (bind (mod "ALT + SHIFT + right") ''window.move({ workspace = "+1" })'')
 
         # Scratchpad
-        "$mainMod,       S, togglespecialworkspace,  magic"
-        "$mainMod SHIFT, S, movetoworkspace, special:magic"
-      ];
-      # Move/resize windows with mainMod + LMB/RMB and dragging
-      bindm = [
-        "$mainMod, mouse:272, movewindow"
-        "$mainMod, mouse:273, resizewindow"
-      ];
+        (bind (mod "S") ''workspace.toggle_special("magic")'')
+        (bind (mod "SHIFT + S") ''window.move({ workspace = "special:magic" })'')
+
+        # Move/resize windows with mainMod + LMB/RMB and dragging
+        (bindFlags (mod "mouse:272") "window.drag()" {mouse = true;})
+        (bindFlags (mod "mouse:273") "window.resize()" {mouse = true;})
+      ]
+      # Switching workspaces / moving windows to workspaces (silently)
+      ++ map (n: bind (mod (key n)) "focus({ workspace = ${toString n} })") workspaces
+      ++ map (n: bind (mod "SHIFT + ${key n}") "window.move({ workspace = ${toString n}, follow = false })") workspaces
       # Laptop multimedia keys for volume and LCD brightness
-      bindel = [
-        ",XF86AudioRaiseVolume,  exec, wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"
-        ",XF86AudioLowerVolume,  exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-        ",XF86AudioMute,         exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-        ",XF86AudioMicMute,      exec, wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
-        "$mainMod, bracketright, exec, brightnessctl s 10%+"
-        "$mainMod, bracketleft,  exec, brightnessctl s 10%-"
-      ];
+      ++ map (b: bindFlags (lib.head b) (exec (lib.last b)) {
+        locked = true;
+        repeating = true;
+      }) [
+        ["XF86AudioRaiseVolume" "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"]
+        ["XF86AudioLowerVolume" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"]
+        ["XF86AudioMute" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"]
+        ["XF86AudioMicMute" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"]
+        [(mod "bracketright") "brightnessctl s 10%+"]
+        [(mod "bracketleft") "brightnessctl s 10%-"]
+      ]
       # Audio playback
-      bindl = [
-        ", XF86AudioNext,  exec, playerctl next"
-        ", XF86AudioPause, exec, playerctl play-pause"
-        ", XF86AudioPlay,  exec, playerctl play-pause"
-        ", XF86AudioPrev,  exec, playerctl previous"
+      ++ map (b: bindFlags (lib.head b) (exec (lib.last b)) {locked = true;}) [
+        ["XF86AudioNext" "playerctl next"]
+        ["XF86AudioPause" "playerctl play-pause"]
+        ["XF86AudioPlay" "playerctl play-pause"]
+        ["XF86AudioPrev" "playerctl previous"]
       ];
-    };
   };
 }
