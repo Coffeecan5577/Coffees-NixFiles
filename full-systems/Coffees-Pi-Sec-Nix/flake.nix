@@ -37,7 +37,7 @@
     };
 
     # NixOS Hardware URL
-    nixos-hardware.url = "github:NixOS/nixos-hardware";
+    nixos-hardware.url = "github:NixOS/nixos-hardware/master";
 
     # Nix Packages URL
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";

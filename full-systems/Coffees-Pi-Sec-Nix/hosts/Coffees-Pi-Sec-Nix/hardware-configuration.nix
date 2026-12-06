@@ -9,7 +9,6 @@
     (modulesPath + "/installer/scan/not-detected.nix")
   ];
 
-  boot.kernelPackages = pkgs.linuxKernel.packages.linux_rpi4;
   boot.initrd.availableKernelModules = ["xhci_pci" "usbhid" "usb_storage"];
 
   # File Systems
