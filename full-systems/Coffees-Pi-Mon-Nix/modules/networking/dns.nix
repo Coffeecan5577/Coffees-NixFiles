@@ -20,6 +20,8 @@
       wireless.iwd.settings.Network.NameResolvingService = "none";
     };
 
+    services.resolved.enable = false;
+
     services.dnscrypt-proxy = {
       enable = true;
       settings = {
