@@ -33,10 +33,10 @@
         connect-Coffees-Pi-Mon = "ssh -i ~/.ssh/Coffees-Pi-Mon-Key coffeecan@10.10.0.27";
 
         # General commmand aliases
-        ls = "eza -al --color=always --group-directories-first --icons"; # Preferred listing
-        la = "eza -a --color=always --group-directories-first --icons"; # all files and directories
-        ll = "eza -l --color=always --group-directories-first --icons"; # long format
-        lt = "eza -aT --color=always --group-directories-first --icons"; # tree listing
+        ls = "eza -al --color=always --group-directories-first --icons=auto"; # Preferred listing
+        la = "eza -a --color=always --group-directories-first --icons=auto"; # all files and directories
+        ll = "eza -l --color=always --group-directories-first --icons=auto"; # long format
+        lt = "eza -aT --color=always --group-directories-first --icons=auto"; # tree listing
         # l. = "eza -ald --color=always --group-directories-first --icons .*"; # show only dotfiles
         # Setting df -h to show free disk space on our drives:
         df = "df -hx squashfs -x tmpfs -x devtmpfs";
