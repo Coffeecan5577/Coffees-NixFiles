@@ -65,10 +65,11 @@
       ++ map (n: bind (mod (key n)) "focus({ workspace = ${toString n} })") workspaces
       ++ map (n: bind (mod "SHIFT + ${key n}") "window.move({ workspace = ${toString n}, follow = false })") workspaces
       # Laptop multimedia keys for volume and LCD brightness
-      ++ map (b: bindFlags (lib.head b) (exec (lib.last b)) {
-        locked = true;
-        repeating = true;
-      }) [
+      ++ map (b:
+        bindFlags (lib.head b) (exec (lib.last b)) {
+          locked = true;
+          repeating = true;
+        }) [
         ["XF86AudioRaiseVolume" "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"]
         ["XF86AudioLowerVolume" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"]
         ["XF86AudioMute" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"]

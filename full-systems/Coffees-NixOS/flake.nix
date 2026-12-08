@@ -37,7 +37,7 @@
       url = "github:nixos/nixpkgs/nixos-26.11";
     };
 
-    # Nix Packages Unstable Branch URL 
+    # Nix Packages Unstable Branch URL
     nixpkgs-unstable = {
       url = "github:NixOS/nixpkgs/nixos-unstable";
     };

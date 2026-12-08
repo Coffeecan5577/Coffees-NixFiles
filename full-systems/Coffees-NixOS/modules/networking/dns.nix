@@ -9,7 +9,7 @@
       # If using NetworkManager:
       networkmanager.dns = "none";
 
-       # If using resolvconf:
+      # If using resolvconf:
       resolvconf = {
         enable = true; # FIXME remember to delete /etc/resolv.conf if you disable `resolvconf`
         useLocalResolver = true;
