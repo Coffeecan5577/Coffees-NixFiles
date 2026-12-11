@@ -32,7 +32,7 @@
         "colors"
       ];
       speed = 1.0;
-      spin = "xy";
+      spin = "x";
     };
   };
 }
