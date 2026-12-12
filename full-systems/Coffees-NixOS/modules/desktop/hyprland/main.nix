@@ -107,7 +107,7 @@
           (classRule "^(ghostty)$" {workspace = "3";})
           (classRule "^(obsidian)$" {workspace = "4";})
           (classRule "^(btop-rocm)$" {workspace = "5";})
-          (classRule "^(gaming)$" {workspace = "6";})
+          (classRule "^(nixdatifier)$" {workspace = "6";})
           (classRule "^(zed-editor)$" {workspace = "7";})
           (classRule "^(keepassxc)$" {workspace = "8";})
           (classRule "^(gitkraken)$" {workspace = "9";})
