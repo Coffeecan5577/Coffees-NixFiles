@@ -21,6 +21,11 @@
       url = "github:vic/import-tree";
     };
 
+    # Look multi-function launcher managed by Home Manager
+    look = {
+      url = "github:kunkka19xx/look";
+    };
+
     # Nix Datifier flake
     nixdatifier = {
       url = "github:Muddyblack/nixdatifier";
