@@ -25,6 +25,7 @@
       nmap
       oh-my-posh
       opencode
+      openssl
       showmethekey
       silicon
       superfile
