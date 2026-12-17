@@ -28,6 +28,7 @@
       flakeArgs.config.flake.modules.homeManager.appearance-fonts
 
       flakeArgs.config.flake.modules.homeManager.applications-obsidian
+      flakeArgs.config.flake.modules.homeManager.applications-ccna-review-task
       flakeArgs.config.flake.modules.homeManager.applications-librewolf
       flakeArgs.config.flake.modules.homeManager.applications-btop-rocm
       flakeArgs.config.flake.modules.homeManager.applications-keepassxc
