@@ -10,7 +10,7 @@
           height = 40;
           modules-left = ["hyprland/workspaces"];
           modules-center = ["hyprland/window"];
-          modules-right = ["network" "custom/weather" "pulseaudio" "battery" "custom/diskfree" "clock"];
+          modules-right = ["network" "custom/weather" "pulseaudio" "battery" "custom/diskfree" "group/power"];
           "hyprland/workspaces" = {
             disable-scroll = true;
             show-special = true;
@@ -103,10 +103,46 @@
             format-icons = ["" "" "" "" ""];
           };
 
-          "clock" = {
-            format = "󰃭 {:%m.%d.%Y - %H:%M}";
-            format-alt = "󰃭 {:%A, %B %d at %R}";
-          };
+          "group/power" = {
+  orientation = "inherit";
+  drawer = {
+    transition-duration = 300;
+    transition-left-to-right = false; # slide out toward the left, since the button is at the right edge
+    children-class = "power-child";
+  };
+  # The first module is the always-visible button. The rest are hidden until it's clicked.
+  modules = ["custom/power" "custom/lock" "custom/logout" "custom/reboot" "custom/shutdown"];
+};
+
+"custom/power" = {
+  format = "󰐥"; # swap in your custom icon here
+  tooltip = false;
+};
+
+"custom/lock" = {
+  format = "󰌾";
+  tooltip-format = "Lock";
+  on-click = "hyprlock";
+};
+
+"custom/logout" = {
+  format = "󰍃";
+  tooltip-format = "Logout";
+  on-click = "hyprctl dispatch exit";
+};
+
+"custom/reboot" = {
+  format = "󰜉";
+  tooltip-format = "Restart";
+  on-click = "systemctl reboot";
+};
+
+"custom/shutdown" = {
+  format = "󰐥";
+  tooltip-format = "Shut Down";
+  on-click = "systemctl poweroff";
+};
+
           "custom/diskfree" = {
             format = "󱁋 Disk: {} used";
             interval = 300;

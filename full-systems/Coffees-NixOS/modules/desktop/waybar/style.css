@@ -59,11 +59,37 @@ window#waybar {
 #pulseaudio,
 #battery,
 #custom-diskfree,
-#clock {
+
+/* Power drawer: the group is the pill, the buttons sit inside it */
+#power {
+  background: #c8f1ff;
   border-radius: 16px;
-  padding: 0 14px;
-  margin: 5px 4px;
-  color: #1d2021;
+  padding: 0 4px;
+  margin: 5px 7px 5px 4px; /* 7px on the right matches your old clock */
+}
+
+#custom-power,
+#custom-lock,
+#custom-logout,
+#custom-reboot,
+#custom-shutdown {
+  background: transparent;
+  border-radius: 12px;
+  margin: 3px 2px;
+  padding: 0 10px;
+}
+
+/* Hover feedback, same blue as your active workspace */
+#custom-power:hover,
+#custom-lock:hover,
+#custom-logout:hover,
+#custom-reboot:hover {
+  background: #2364cc;
+}
+
+/* Shut Down gets a warning color on hover */
+#custom-shutdown:hover {
+  background: #fb4934;
 }
 
 /* Right: one accent color per pill */
@@ -72,7 +98,7 @@ window#waybar {
 #pulseaudio      { background: #c8f1ff; }
 #battery         { background: #c8f1ff; }
 #custom-diskfree { background: #c8f1ff; }
-#clock           { background: #c8f1ff; margin-right: 7px; }
+
 
 #pulseaudio.muted {
   padding: 0 20px;
