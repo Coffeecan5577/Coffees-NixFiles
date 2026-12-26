@@ -1,5 +1,7 @@
 {inputs, ...}: {
   flake.modules.nixos.development-comin = {config, ...}: {
+    nixpkgs.overlays = [inputs.comin.overlays.default];
+
     # trust GitHub's host key (value from GitHub's published fingerprints page)
     programs.ssh.knownHosts."github.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
 
