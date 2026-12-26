@@ -11,6 +11,7 @@
 
     comin = {
       url = "github:nlewo/comin";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Flake-Parts for modularizing flakes
