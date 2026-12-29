@@ -56,6 +56,7 @@
       config.flake.modules.nixos.desktop-hyprland
 
       # External flake modules (unchanged from original flake.nix)
+      inputs.claude-desktop.nixosModules.default
       inputs.nixdatifier.nixosModules.default
       inputs.nix-index-database.nixosModules.default
       inputs.nvf.nixosModules.default
