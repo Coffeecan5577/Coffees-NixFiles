@@ -26,9 +26,16 @@
           # Theme Configuration settings
           theme = {
             enable = true;
-            name = "github";
-            style = "light";
-            transparent = true;
+            themes = {
+              github = {
+                enable = true;
+                setupOpts = {
+                  options = {
+                    transparent = true;
+                  };
+                };
+              };
+            };
           };
 
           # Enabling syntax highlighting
