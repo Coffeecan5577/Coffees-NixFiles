@@ -2,10 +2,6 @@
   description = "Coffees NixOS System Configuration ❄️";
 
   inputs = {
-    claude-desktop = {
-      url = "github:danielbodart/claude-desktop";
-    };
-
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
     };
