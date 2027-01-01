@@ -26,6 +26,7 @@
           # Theme Configuration settings
           theme = {
             enable = true;
+            name = "github";
             themes = {
               github = {
                 enable = true;
@@ -37,6 +38,10 @@
               };
             };
           };
+
+          luaConfigPost = ''
+            vim.cmd.colorscheme("github_light")
+          '';
 
           # Enabling syntax highlighting
           syntaxHighlighting = true;
